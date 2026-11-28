@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chihaks — Generador & Auto-Calibrador FF</title>
+  <style>
+    :root {
+      --bg: #08090d;
+      --card: #10131a;
+      --card-2: #161b26;
+      --border: #252b3b;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-glow: rgba(239, 68, 68, 0.28);
+      --gold: #f59e0b;
+      --green: #10b981;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #111520 0%, #090b10 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand p { font-size: 0.84rem; color: var(--muted); }
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--green);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Steps bar */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+    .step-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .step-pill span { display: block; color: var(--muted); font-size: 0.72rem; }
+    .step-pill strong { color: var(--text); }
+    .step-pill.vip-pill { border-color: rgba(245, 158, 11, 0.45); }
+    .step-pill.vip-pill strong { color: var(--gold); }
+
+    /* Cards & Sections */
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .section-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 16px; }
+
+    /* Role Grid */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .role-card {
+      background: #0a0c10;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-card .tag { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; display: block; }
+    .role-card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .role-card p { font-size: 0.8rem; color: var(--muted); }
+    .role-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+      background: #12151f;
+    }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.84rem; color: #d1d5db; margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px var(--accent-glow); }
+    .btn-secondary { background: var(--card-2); border-color: var(--border); color: var(--text); }
+    .btn-green { background: rgba(16, 185, 129, 0.16); border-color: var(--green); color: var(--green); }
+    .btn-blue { background: rgba(56, 189, 248, 0.14); border-color: var(--blue); color: var(--blue); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090b10; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+    /* Sensi Bars */
+    .sensi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .sensi-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .sensi-top { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
+    .sensi-val { color: var(--accent); font-size: 1.05rem; }
+    .bar-bg { height: 8px; background: #0a0c12; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Calibration pills */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #d1d5db;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+
+    /* VIP Area */
+    .vip-box {
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), var(--card));
+    }
+    .vip-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .vip-tab {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vip-tab.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .vip-panel { display: none; }
+    .vip-panel.active { display: block; }
+
+    /* Pros list */
+    .pro-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    /* Brevent list */
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .cmd-row code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.83rem;
+      color: #e5e7eb;
+      word-break: break-all;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #111827;
+      border: 1px solid var(--green);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      transition: transform 0.25s ease;
+      z-index: 999;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .steps-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🔥 Chihaks · Sensi Pro FF</h1>
+      <p id="activeModeText">Modo activo: PvP (Rojo Calavera) · Configura tu DPI y teléfono</p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="badge-status">● Listo para generar</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Barra de pasos -->
+  <div class="steps-bar">
+    <a href="#paso1" style="text-decoration:none;"><div class="step-pill"><span>Paso 1</span><strong>Perfil, DPI y Móvil</strong></div></a>
+    <a href="#paso2" style="text-decoration:none;"><div class="step-pill"><span>Paso 2</span><strong>Tabla & Lanzar FF</strong></div></a>
+    <a href="#paso3" style="text-decoration:none;"><div class="step-pill"><span>Paso 3</span><strong>Prueba & Corrección</strong></div></a>
+    <a href="#vip-area" style="text-decoration:none;"><div class="step-pill vip-pill"><span>Exclusivo</span><strong>👑 Área VIP</strong></div></a>
+  </div>
+
+  <!-- PASO 1: ROL -->
+  <section id="paso1" class="section-card">
+    <h2>1. ¿Qué tipo de jugador eres o qué vas a jugar?</h2>
+    <p class="section-sub">Cada modo tiene su propio color e ícono al seleccionarlo; las demás tarjetas se mantienen en negro para evitar confusión.</p>
+
+    <div class="roles-grid" id="rolesGrid">
+      <div class="role-card active" data-role="pvp" data-color="#ef4444" data-label="PvP (Rojo Calavera)">
+        <span class="tag">Rojo · 1v1 / Duelos</span>
+        <h3>💀 PvP</h3>
+        <p>Levantamiento veloz, reacción en duelos cercanos, pared gloo rápida y tiro preciso.</p>
+      </div>
+      <div class="role-card" data-role="rusher" data-color="#f97316" data-label="Rusher (Naranja Fuego)">
+        <span class="tag">Naranja · Fuego / Corta</span>
+        <h3>🔥 Rusher</h3>
+        <p>Giros rápidos en 360°, escopetas y SMG en espacios cerrados. Mira alta y reactiva.</p>
+      </div>
+      <div class="role-card" data-role="soporte" data-color="#3b82f6" data-label="Soporte (Azul Escudo)">
+        <span class="tag">Azul · Media distancia</span>
+        <h3>🛡️ Soporte</h3>
+        <p>Ráfagas estables, cobertura de equipo y control limpio en media distancia.</p>
+      </div>
+      <div class="role-card" data-role="francotirador" data-color="#a855f7" data-label="Francotirador (Morado Precisión)">
+        <span class="tag">Morado · Precisión / Larga</span>
+        <h3>🎯 Francotirador</h3>
+        <p>Miras 2x/4x/AWM firmes, micro-ajustes finos y cámara controlada sin temblores.</p>
+      </div>
+      <div class="role-card" data-role="hibrido" data-color="#10b981" data-label="Híbrido (Esmeralda Versátil)">
+        <span class="tag">Esmeralda · Versátil</span>
+        <h3>⚡ Híbrido</h3>
+        <p>Equilibrio entre rush, media distancia y tiro preciso según la partida.</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top:22px;">2. Tu DPI y tu dispositivo</h2>
+    <p class="section-sub">Indica tu DPI actual (o 0 si no usas DPI) y el modelo de tu teléfono.</p>
+
+    <div class="grid-2">
+      <div>
+        <label for="dpiInput">DPI que usas (0 = sin DPI)</label>
+        <input type="number" id="dpiInput" value="0" min="0" max="1440" placeholder="Ej. 0, 480, 600, 720, 880" />
+      </div>
+      <div>
+        <label for="deviceSelect">Modelo / Gama de dispositivo</label>
+        <select id="deviceSelect">
+          <option value="rugged">Gama media / Resistente (ej. Cubot KingKong Power 5)</option>
+          <option value="mid">Gama media Android (ej. Motorola serie G / Edge)</option>
+          <option value="low">Gama baja / 2–4 GB RAM</option>
+          <option value="high">Gama alta / 90–120 Hz</option>
+          <option value="custom">Escribir modelo personalizado...</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label for="customDeviceInput">Escribe tu dispositivo</label>
+      <input type="text" id="customDeviceInput" placeholder="Ej. Redmi Note 13, Moto G84, Cubot KingKong..." />
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="btnGenerateSensi">⚡ Generar sensibilidad</button>
+    </div>
+  </section>
+
+  <!-- PASO 2: TABLA -->
+  <section id="paso2" class="section-card">
+    <h2>📊 Sensibilidad generada (Escala 0–200)</h2>
+    <p class="section-sub">Aplica estos valores en Free Fire, entra a entrenamiento o partida y vuelve para calibrar si hace falta.</p>
+
+    <div class="sensi-grid" id="sensiGrid"></div>
+
+    <div class="btn-row">
+      <a href="intent://#Intent;package=com.dts.freefireth;end" class="btn btn-green" id="btnOpenFF">🎮 Entrar a Free Fire</a>
+      <button type="button" class="btn btn-blue" id="btnCopySensi">📋 Copiar valores</button>
+      <a href="#paso3" class="btn btn-secondary">🎯 Ya probé → Calibrar ahora</a>
+    </div>
+  </section>
+
+  <!-- PASO 3: AUTO-CALIBRACIÓN -->
+  <section id="paso3" class="section-card">
+    <h2>🛠️ ¿Qué tal te fue al probarla en Free Fire?</h2>
+    <p class="section-sub">Elige el estado general y escribe qué problema tuviste para ajustar los valores automáticamente.</p>
+
+    <div class="grid-2">
+      <div>
+        <label for="calStatus">Estado de la mira</label>
+        <select id="calStatus">
+          <option value="over">Se pasa (sube arriba de la cabeza / mucho giro)</option>
+          <option value="stuck">Se queda pegada (pesada / cuesta subir al pecho)</option>
+          <option value="smooth">Totalmente lisa (guardar como base ganadora)</option>
+        </select>
+      </div>
+      <div>
+        <label for="calIntensity">¿Qué tanto se pasa o se queda pegada?</label>
+        <select id="calIntensity">
+          <option value="4">Un poco / leve (-4 o +4 pts)</option>
+          <option value="8" selected>Moderado (-8 o +8 pts)</option>
+          <option value="14">Bastante / extremo (-14 o +14 pts)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label for="calScope">¿Dónde lo notaste más?</label>
+      <select id="calScope">
+        <option value="all">En general (General, Punto Rojo y Miras)</option>
+        <option value="lift">Al levantar mira (General y Punto Rojo)</option>
+        <option value="scopes">En miras largas (Mira 2x, Mira 4x y AWM)</option>
+      </select>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label for="calNote">Describe tu problema exacto (arma, modo o estilo)</label>
+      <input type="text" id="calNote" placeholder="Ej. Se pasa con escopeta M1014, pesada con MP40..." />
+      <div class="chip-row">
+        <button type="button" class="chip" data-fill="Se pasa con escopeta M1014">+ Se pasa con escopeta</button>
+        <button type="button" class="chip" data-fill="Pegada en SMG MP40">+ Pegada en SMG</button>
+        <button type="button" class="chip" data-fill="Juego combinado PVP y BR">+ Juego combinado</button>
+        <button type="button" class="chip" data-fill="Se pasa en miras 2x/4x/AWM">+ Se pasa en miras/AWM</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="btnApplyCalibration">✅ Aplicar corrección y ver nueva tabla</button>
+    </div>
+  </section>
+
+  <!-- ÁREA VIP -->
+  <section id="vip-area" class="section-card vip-box">
+    <h2>👑 Área VIP — Pros · Tips · Sensi Pro · HUD · Combos · Brevent</h2>
+    <p class="section-sub">Herramientas avanzadas desbloqueadas y listas para usar en 1 toque.</p>
+
+    <!-- Bloqueo opcional -->
+    <div id="vipLockBar" style="background:#0c0e14; border:1px solid var(--border); padding:12px; border-radius:10px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+      <span style="font-size:0.84rem; color:var(--gold); font-weight:700;">🔓 Estado VIP: Activo (puedes bloquear o cambiar clave si quieres)</span>
+      <div style="display:flex; gap:8px;">
+        <input type="password" id="vipPassInput" placeholder="Clave VIP (ej. chihaks)" style="width:170px; padding:6px 10px;" />
+        <button type="button" class="btn btn-gold" id="btnToggleVip" style="padding:6px 12px;">Bloquear / Desbloquear</button>
+      </div>
+    </div>
+
+    <div id="vipContent">
+      <div class="vip-tabs" id="vipTabs">
+        <button type="button" class="vip-tab active" data-tab="tab-brevent">📱 Brevent (Corregido)</button>
+        <button type="button" class="vip-tab" data-tab="tab-pros">🏆 Pros</button>
+        <button type="button" class="vip-tab" data-tab="tab-sensipro">🎯 Sensi Pro</button>
+        <button type="button" class="vip-tab" data-tab="tab-hud">🎮 HUD</button>
+        <button type="button" class="vip-tab" data-tab="tab-combos">⚡ Combos</button>
+        <button type="button" class="vip-tab" data-tab="tab-tips">💡 Bitácora & Tips</button>
+      </div>
+
+      <!-- TAB BREVENT (100% REPARADA) -->
+      <div class="vip-panel active" id="tab-brevent">
+        <h3>⚡ Comandos Brevent a tu medida</h3>
+        <p class="section-sub">Hasta 10 códigos · sin root · Escribe exactamente tu problema y cópialos sin errores.</p>
+
+        <div class="grid-2">
+          <div>
+            <label for="bvPackage">Versión de Free Fire</label>
+            <select id="bvPackage">
+              <option value="com.dts.freefireth">Free Fire Normal (com.dts.freefireth)</option>
+              <option value="com.dts.freefiremax">Free Fire MAX (com.dts.freefiremax)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bvProblem">Pon aquí tu problema exactamente</label>
+            <input type="text" id="bvProblem" placeholder="Ejemplos: toque suave, input lag, mira pesada, FPS bajos, calor, RAM..." />
+          </div>
+        </div>
+
+        <div class="chip-row">
+          <button type="button" class="chip bv-preset" data-text="toque suave e input lag">Toque suave / Input lag</button>
+          <button type="button" class="chip bv-preset" data-text="mira pesada al levantar">Mira pesada</button>
+          <button type="button" class="chip bv-preset" data-text="FPS bajos y calor">FPS bajos / Calor</button>
+          <button type="button" class="chip bv-preset" data-text="poca RAM y tirones">RAM / Tirones</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnBvGenerate">⚡ Generar hasta 10 comandos</button>
+          <button type="button" class="btn btn-blue" id="btnBvCopyAll">📋 Copiar todos</button>
+          <button type="button" class="btn btn-green" id="btnBvCopyPack">📦 Copiar pack completo</button>
+        </div>
+
+        <div id="bvList" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- TAB PROS -->
+      <div class="vip-panel" id="tab-pros">
+        <h3>🏆 Configuraciones de Jugadores Pro</h3>
+        <p class="section-sub">Aplica al instante la base de sensibilidad de jugadores reconocidos.</p>
+        <input type="text" id="proSearch" placeholder="🔍 Buscar jugador (ej. Nobru, White444, Apelapato, Zelika, Ruok)..." style="margin-bottom:12px;" />
+        <div id="prosList"></div>
+      </div>
+
+      <!-- TAB SENSI PRO -->
+      <div class="vip-panel" id="tab-sensipro">
+        <h3>🎯 Sensibilidad Pro Calibrada</h3>
+        <p class="section-sub">Prioriza arma o habilidad específica para cargar directo a tu tabla.</p>
+        <div class="grid-2">
+          <div>
+            <label for="proPriority">¿Qué quieres priorizar?</label>
+            <select id="proPriority">
+              <option value="balanced">Equilibrado (todo)</option>
+              <option value="shotgun">Armas: Escopeta / close (M1014 / M1887)</option>
+              <option value="smg">Armas: SMG / spray (MP40 / UMP)</option>
+              <option value="ar">Armas: Rifle / media (Scar / AK / XM8)</option>
+              <option value="sniper">Armas: Franco / AWM</option>
+              <option value="gloo">Habilidad: Movilidad + pared gloo rápida</option>
+            </select>
+          </div>
+          <div>
+            <label for="proManualDpi">DPI manual (opcional)</label>
+            <input type="number" id="proManualDpi" placeholder="Dejar vacío para usar el DPI del Paso 1" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" id="btnCalcSensiPro">🔍 Detectar / calibrar Pro y cargar</button>
+        </div>
+      </div>
+
+      <!-- TAB HUD -->
+      <div class="vip-panel" id="tab-hud">
+        <h3>🎮 Generador de HUD a tu medida</h3>
+        <p class="section-sub">Genera distribución de botones y código de referencia según tus dedos.</p>
+        <div class="grid-2">
+          <div>
+            <label for="hudFingers">¿Con cuántos dedos juegas?</label>
+            <select id="hudFingers">
+              <option value="2">2 dedos (clásico / pulgares)</option>
+              <option value="3">3 dedos (índice izquierdo + pulgares)</option>
+              <option value="4">4 dedos / Claw</option>
+              <option value="5">5 dedos / Full claw</option>
+            </select>
+          </div>
+          <div>
+            <label for="hudFireSize">Tamaño del botón de disparo</label>
+            <select id="hudFireSize">
+              <option value="48%">Grande (42–55%) — más recorrido de mira</option>
+              <option value="38%" selected>Medio (35–42%) — balance</option>
+              <option value="31%">Compacto (28–35%) — más espacio</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnGenHud">🎮 Generar mi HUD + código</button>
+          <button type="button" class="btn btn-blue" id="btnCopyHud">📋 Copiar código HUD</button>
+        </div>
+        <div id="hudOutput" style="margin-top:12px; background:var(--card-2); border:1px solid var(--border); padding:12px; border-radius:10px; font-size:0.86rem; color:#e5e7eb;"></div>
+      </div>
+
+      <!-- TAB COMBOS -->
+      <div class="vip-panel" id="tab-combos">
+        <h3>⚡ Combo Perfecto (Activa + 3 Pasivas + Mascota)</h3>
+        <p class="section-sub">Arma tu combinación ideal según tu modo y rol.</p>
+        <div class="grid-2">
+          <div>
+            <label for="comboRole">Rol del combo</label>
+            <select id="comboRole">
+              <option value="rusher">Rusher agresivo</option>
+              <option value="pvp">PvP / Duelos 1v1</option>
+              <option value="soporte">Soporte / Escuadra</option>
+              <option value="sniper">Francotirador</option>
+            </select>
+          </div>
+          <div>
+            <label for="comboMode">Modo de juego</label>
+            <select id="comboMode">
+              <option value="BR">Battle Royale (BR)</option>
+              <option value="CS">Duelo de Escuadras (CS)</option>
+              <option value="PVP">Salas / 1v1</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnGenCombo">⚡ Generar combo perfecto</button>
+          <button type="button" class="btn btn-blue" id="btnCopyCombo">📋 Copiar combo</button>
+        </div>
+        <div id="comboOutput" style="margin-top:12px; background:var(--card-2); border:1px solid var(--border); padding:12px; border-radius:10px; font-size:0.86rem;"></div>
+      </div>
+
+      <!-- TAB TIPS & BITÁCORA -->
+      <div class="vip-panel" id="tab-tips">
+        <h3>✍️ Tu historia y lo que quieres mejorar</h3>
+        <p class="section-sub">Guarda notas o ajustes que te funcionaron en tu navegador.</p>
+        <textarea id="journalText" rows="3" placeholder="Escribe qué quieres mejorar o qué configuración te sirvió..."></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-green" id="btnSaveJournal">💾 Guardar en mi bitácora</button>
+          <button type="button" class="btn btn-secondary" id="btnClearJournal">🗑️ Limpiar texto</button>
+        </div>
+        <div id="journalSaved" style="margin-top:10px; font-size:0.84rem; color:var(--muted);"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast">✅ Copiado al portapapeles</div>
+
+<script>
+(function () {
+  // Utilidad de notificación y copiado robusto (funciona en PC, Android, iOS y WebViews)
+  const toastEl = document.getElementById('toast');
+  function notify(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  async function copyUniversal(text) {
+    if (!text || !text.trim()) {
+      notify('⚠️ Nada que copiar todavía.');
+      return false;
+    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Estado principal de sensibilidad
+  let state = {
+    role: 'pvp',
+    color: '#ef4444',
+    label: 'PvP (Rojo Calavera)',
+    sensi: {
+      general: 178,
+      redDot: 165,
+      scope2x: 158,
+      scope4x: 149,
+      awm: 92,
+      freeLook: 140
+    }
+  };
+
+  const rolePresets = {
+    pvp:           { general: 182, redDot: 168, scope2x: 160, scope4x: 150, awm: 95,  freeLook: 145 },
+    rusher:        { general: 194, redDot: 180, scope2x: 166, scope4x: 152, awm: 88,  freeLook: 165 },
+    soporte:       { general: 164, redDot: 155, scope2x: 152, scope4x: 144, awm: 90,  freeLook: 130 },
+    francotirador: { general: 152, redDot: 142, scope2x: 132, scope4x: 122, awm: 74,  freeLook: 120 },
+    hibrido:       { general: 175, redDot: 164, scope2x: 156, scope4x: 146, awm: 88,  freeLook: 142 }
+  };
+
+  function clamp(n) { return Math.max(0, Math.min(200, Math.round(n))); }
+
+  function renderSensiTable() {
+    const labels = [
+      ['General', state.sensi.general],
+      ['Mira de Punto Rojo', state.sensi.redDot],
+      ['Mira 2x', state.sensi.scope2x],
+      ['Mira 4x', state.sensi.scope4x],
+      ['Mira Francotirador (AWM)', state.sensi.awm],
+      ['Cámara / Vista Libre', state.sensi.freeLook]
+    ];
+    const grid = document.getElementById('sensiGrid');
+    grid.innerHTML = labels.map(([name, val]) => `
+      <div class="sensi-item">
+        <div class="sensi-top">
+          <span>${name}</span>
+          <span class="sensi-val">${val}</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" style="width:${(val / 200) * 100}%"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Selección de rol
+  document.querySelectorAll('.role-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      state.role = card.dataset.role;
+      state.color = card.dataset.color;
+      state.label = card.dataset.label;
+      document.documentElement.style.setProperty('--accent', state.color);
+      document.documentElement.style.setProperty('--accent-glow', state.color + '44');
+      document.getElementById('activeModeText').textContent = `Modo activo: ${state.label} · Configura tu DPI y teléfono`;
+    });
+  });
+
+  // Generar sensibilidad
+  document.getElementById('btnGenerateSensi').addEventListener('click', () => {
+    const base = { ...rolePresets[state.role] };
+    const dpi = parseInt(document.getElementById('dpiInput').value, 10) || 0;
+    const dev = document.getElementById('deviceSelect').value;
+
+    let adj = 0;
+    if (dpi >= 700) adj -= 12;
+    else if (dpi >= 550) adj -= 6;
+    else if (dpi === 0) adj += 6;
+
+    if (dev === 'low') adj += 10;
+    if (dev === 'high') adj -= 5;
+
+    Object.keys(base).forEach(k => {
+      state.sensi[k] = clamp(base[k] + adj);
+    });
+    renderSensiTable();
+    notify('⚡ Sensibilidad generada correctamente');
+  });
+
+  // Copiar sensibilidad
+  document.getElementById('btnCopySensi').addEventListener('click', async () => {
+    const devName = document.getElementById('customDeviceInput').value.trim() || document.getElementById('deviceSelect').selectedOptions[0].text;
+    const dpi = document.getElementById('dpiInput').value || '0';
+    const txt = [
+      `🔥 CHIHAKS SENSI PRO (${state.label})`,
+      `📱 Dispositivo: ${devName} | DPI: ${dpi}`,
+      `• General: ${state.sensi.general}`,
+      `• Punto Rojo: ${state.sensi.redDot}`,
+      `• Mira 2x: ${state.sensi.scope2x}`,
+      `• Mira 4x: ${state.sensi.scope4x}`,
+      `• AWM: ${state.sensi.awm}`,
+      `• Vista Libre: ${state.sensi.freeLook}`
+    ].join('\n');
+    if (await copyUniversal(txt)) notify('📋 Valores de sensibilidad copiados');
+  });
+
+  // Chips de calibración
+  document.querySelectorAll('.chip[data-fill]').forEach(ch => {
+    ch.addEventListener('click', () => {
+      document.getElementById('calNote').value = ch.dataset.fill;
+    });
+  });
+
+  // Aplicar calibración
+  document.getElementById('btnApplyCalibration').addEventListener('click', () => {
+    const status = document.getElementById('calStatus').value;
+    if (status === 'smooth') {
+      localStorage.setItem('chihaks_winner_sensi', JSON.stringify(state.sensi));
+      notify('🏆 Configuración guardada como base ganadora');
+      return;
+    }
+    const step = parseInt(document.getElementById('calIntensity').value, 10) || 8;
+    const delta = status === 'over' ? -step : step;
+    const scope = document.getElementById('calScope').value;
+
+    if (scope === 'all' || scope === 'lift') {
+      state.sensi.general = clamp(state.sensi.general + delta);
+      state.sensi.redDot = clamp(state.sensi.redDot + delta);
+    }
+    if (scope === 'all' || scope === 'scopes') {
+      state.sensi.scope2x = clamp(state.sensi.scope2x + delta);
+      state.sensi.scope4x = clamp(state.sensi.scope4x + delta);
+      state.sensi.awm = clamp(state.sensi.awm + Math.round(delta * 0.7));
+    }
+    renderSensiTable();
+    notify(`🎯 Corrección aplicada (${delta > 0 ? '+' : ''}${delta} pts)`);
+  });
+
+  // Tabs VIP
+  document.querySelectorAll('.vip-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.vip-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.vip-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Bloqueo / Desbloqueo VIP
+  let vipUnlocked = true;
+  document.getElementById('btnToggleVip').addEventListener('click', () => {
+    const content = document.getElementById('vipContent');
+    if (vipUnlocked) {
+      vipUnlocked = false;
+      content.style.display = 'none';
+      notify('🔒 Área VIP bloqueada');
+    } else {
+      vipUnlocked = true;
+      content.style.display = 'block';
+      notify('👑 Área VIP desbloqueada');
+    }
+  });
+
+  // ==========================================
+  // MÓDULO BREVENT (CORREGIDO Y 100% FUNCIONAL)
+  // ==========================================
+  let currentBvCommands = [];
+
+  function generateBreventList(pkg, problemRaw) {
+    const p = (problemRaw || '').toLowerCase();
+    const list = [
+      `cmd package compile -m speed-profile -f ${pkg}`,
+      `cmd activity kill-all`
+    ];
+
+    if (p.includes('toque') || p.includes('input') || p.includes('lag') || p.includes('mira') || p.includes('pesada')) {
+      list.push(`settings put system pointer_speed 7`);
+      list.push(`settings put secure long_press_timeout 250`);
+      list.push(`settings put secure multi_press_timeout 250`);
+    }
+    if (p.includes('fps') || p.includes('calor') || p.includes('lento') || p.includes('trab')) {
+      list.push(`cmd thermalservice override-status 0`);
+      list.push(`settings put global window_animation_scale 0.5`);
+      list.push(`settings put global transition_animation_scale 0.5`);
+      list.push(`settings put global animator_duration_scale 0.5`);
+    }
+    if (p.includes('ram') || p.includes('memoria') || p.includes('tiron')) {
+      list.push(`pm trim-caches 999999999`);
+      list.push(`settings put global background_process_limit 2`);
+    }
+
+    const defaults = [
+      `settings put system touch.pressure.scale 0.001`,
+      `cmd power set-fixed-performance-mode-enabled true`,
+      `cmd package bg-dexopt-job ${pkg}`,
+      `settings put global animator_duration_scale 0.5`,
+      `pm trim-caches 512000000`
+    ];
+
+    for (const cmd of defaults) {
+      if (list.length >= 10) break;
+      if (!list.includes(cmd)) list.push(cmd);
+    }
+    return list.slice(0, 10);
+  }
+
+  function renderBreventCommands(cmds) {
+    const container = document.getElementById('bvList');
+    container.innerHTML = '';
+    cmds.forEach((cmd, idx) => {
+      const row = document.createElement('div');
+      row.className = 'cmd-row';
+
+      const code = document.createElement('code');
+      code.textContent = `${idx + 1}. ${cmd}`;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-blue';
+      btn.style.padding = '6px 12px';
+      btn.style.fontSize = '0.78rem';
+      btn.textContent = 'Copiar';
+      btn.addEventListener('click', async () => {
+        if (await copyUniversal(cmd)) {
+          btn.textContent = '✓ Copiado';
+          notify(`✅ Comando #${idx + 1} copiado`);
+          setTimeout(() => { btn.textContent = 'Copiar'; }, 1500);
+        }
+      });
+
+      row.appendChild(code);
+      row.appendChild(btn);
+      container.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll('.bv-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('bvProblem').value = btn.dataset.text;
+      document.getElementById('btnBvGenerate').click();
+    });
+  });
+
+  document.getElementById('btnBvGenerate').addEventListener('click', () => {
+    const pkg = document.getElementById('bvPackage').value;
+    const prob = document.getElementById('bvProblem').value;
+    currentBvCommands = generateBreventList(pkg, prob);
+    renderBreventCommands(currentBvCommands);
+    notify(`⚡ ${currentBvCommands.length} comandos Brevent generados`);
+  });
+
+  document.getElementById('btnBvCopyAll').addEventListener('click', async () => {
+    if (!currentBvCommands.length) {
+      document.getElementById('btnBvGenerate').click();
+    }
+    if (await copyUniversal(currentBvCommands.join('\n'))) {
+      notify('📋 Todos los comandos copiados (línea por línea)');
+    }
+  });
+
+  document.getElementById('btnBvCopyPack').addEventListener('click', async () => {
+    if (!currentBvCommands.length) {
+      document.getElementById('btnBvGenerate').click();
+    }
+    if (await copyUniversal(currentBvCommands.join(' && '))) {
+      notify('📦 Pack completo copiado en 1 sola línea (&&)');
+    }
+  });
+
+  // ==========================================
+  // PROS VIP
+  // ==========================================
+  const prosData = [
+    { name: 'Nobru (BR)', dpi: 620, sensi: { general: 188, redDot: 174, scope2x: 162, scope4x: 154, awm: 85, freeLook: 150 } },
+    { name: 'White444', dpi: 720, sensi: { general: 196, redDot: 185, scope2x: 170, scope4x: 160, awm: 95, freeLook: 160 } },
+    { name: 'Apelapato999', dpi: 680, sensi: { general: 192, redDot: 178, scope2x: 165, scope4x: 152, awm: 90, freeLook: 155 } },
+    { name: 'Ruok FF', dpi: 600, sensi: { general: 184, redDot: 170, scope2x: 158, scope4x: 148, awm: 82, freeLook: 145 } },
+    { name: 'Zelika', dpi: 540, sensi: { general: 176, redDot: 164, scope2x: 155, scope4x: 145, awm: 88, freeLook: 140 } }
+  ];
+
+  function renderPros(filter = '') {
+    const list = document.getElementById('prosList');
+    const q = filter.toLowerCase();
+    list.innerHTML = prosData
+      .filter(p => p.name.toLowerCase().includes(q))
+      .map((p, i) => `
+        <div class="pro-card">
+          <div>
+            <strong>${p.name}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">DPI ref: ${p.dpi} · Gen: ${p.sensi.general} · PR: ${p.sensi.redDot}</div>
+          </div>
+          <button type="button" class="btn btn-gold" data-pro-idx="${i}" style="padding:6px 12px;">Cargar</button>
+        </div>
+      `).join('');
+
+    list.querySelectorAll('button[data-pro-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pro = prosData[parseInt(btn.dataset.proIdx, 10)];
+        state.sensi = { ...pro.sensi };
+        document.getElementById('dpiInput').value = pro.dpi;
+        renderSensiTable();
+        notify(`🏆 Sensibilidad de ${pro.name} cargada`);
+      });
+    });
+  }
+  document.getElementById('proSearch').addEventListener('input', e => renderPros(e.target.value));
+
+  // Sensi Pro
+  document.getElementById('btnCalcSensiPro').addEventListener('click', () => {
+    const prio = document.getElementById('proPriority').value;
+    const manualDpi = document.getElementById('proManualDpi').value;
+    if (manualDpi) document.getElementById('dpiInput').value = manualDpi;
+
+    const map = {
+      balanced: { general: 180, redDot: 168, scope2x: 160, scope4x: 150, awm: 90, freeLook: 145 },
+      shotgun:  { general: 196, redDot: 184, scope2x: 162, scope4x: 148, awm: 85, freeLook: 160 },
+      smg:      { general: 186, redDot: 178, scope2x: 168, scope4x: 155, awm: 88, freeLook: 150 },
+      ar:       { general: 170, redDot: 160, scope2x: 158, scope4x: 150, awm: 92, freeLook: 138 },
+      sniper:   { general: 156, redDot: 146, scope2x: 136, scope4x: 126, awm: 76, freeLook: 125 },
+      gloo:     { general: 192, redDot: 175, scope2x: 162, scope4x: 150, awm: 90, freeLook: 170 }
+    };
+    state.sensi = { ...map[prio] };
+    renderSensiTable();
+    notify('🎯 Sensibilidad Pro cargada en tu tabla');
+  });
+
+  // HUD
+  let lastHudText = '';
+  document.getElementById('btnGenHud').addEventListener('click', () => {
+    const fingers = document.getElementById('hudFingers').value;
+    const size = document.getElementById('hudFireSize').value;
+    const code = `#FFHUD-${fingers}D-${size.replace('%','')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    lastHudText = `HUD ${fingers} Dedos | Botón Disparo: ${size} (Abajo derecha, opacidad 45%) | Pared Gloo: Izquierda superior (tamaño 68%) | Cambio rápido arma: Activo | Código ref: ${code}`;
+    document.getElementById('hudOutput').textContent = lastHudText;
+    notify('🎮 HUD generado');
+  });
+  document.getElementById('btnCopyHud').addEventListener('click', async () => {
+    if (!lastHudText) document.getElementById('btnGenHud').click();
+    if (await copyUniversal(lastHudText)) notify('📋 Configuración de HUD copiada');
+  });
+
+  // Combos
+  let lastComboText = '';
+  document.getElementById('btnGenCombo').addEventListener('click', () => {
+    const role = document.getElementById('comboRole').value;
+    const mode = document.getElementById('comboMode').value;
+    const combos = {
+      rusher:  'Activa: Tatsuya / Alok | Pasivas: Kelly + Hayato + Caroline (o Jota) | Mascota: Nutria / Dreki | Objeto: Fogata',
+      pvp:     'Activa: Tatsuya / Wukong | Pasivas: Kelly + Hayato + Moco | Mascota: Falco / Pingüino | Objeto: Aditamento blindaje',
+      soporte: 'Activa: Dimitri / Thiva | Pasivas: Olivia + Kapella + Moco | Mascota: Panda / Tigre | Objeto: Caja de suministros',
+      sniper:  'Activa: Iris / Skyler | Pasivas: Rafael + Laura + Maro | Mascota: Halcón / Yeti | Objeto: Escáner'
+    };
+    lastComboText = `[${mode}] ${combos[role]}`;
+    document.getElementById('comboOutput').textContent = lastComboText;
+    notify('⚡ Combo perfecto generado');
+  });
+  document.getElementById('btnCopyCombo').addEventListener('click', async () => {
+    if (!lastComboText) document.getElementById('btnGenCombo').click();
+    if (await copyUniversal(lastComboText)) notify('📋 Combo copiado');
+  });
+
+  // Bitácora
+  const savedNote = localStorage.getItem('chihaks_journal');
+  if (savedNote) document.getElementById('journalSaved').textContent = `Última nota guardada: "${savedNote}"`;
+  document.getElementById('btnSaveJournal').addEventListener('click', () => {
+    const val = document.getElementById('journalText').value.trim();
+    if (!val) return notify('⚠️ Escribe algo primero');
+    localStorage.setItem('chihaks_journal', val);
+    document.getElementById('journalSaved').textContent = `Última nota guardada: "${val}"`;
+    notify('💾 Nota guardada en tu navegador');
+  });
+  document.getElementById('btnClearJournal').addEventListener('click', () => {
+    document.getElementById('journalText').value = '';
+  });
+
+  // Inicialización
+  renderSensiTable();
+  renderPros();
+  currentBvCommands = generateBreventList('com.dts.freefireth', 'toque suave e input lag');
+  renderBreventCommands(currentBvCommands);
+})();
+</script>
+</body>
+      </html>
